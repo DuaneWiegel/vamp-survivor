@@ -1,15 +1,168 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#211a3a" />
-    <meta name="description" content="A cute moonlit survivor adventure. Move with WASD, toggle auto attack, and protect the dreamworlds." />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Moonpetal — Shrine of Stars</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#07040a">
+  <meta name="description" content="Crimson Vigil: an original browser survival game. Hold out against the night horde until dawn.">
+  <title>Crimson Vigil</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1C6 5 3 7 3 10a5 5 0 0 0 10 0c0-3-3-5-5-9z' fill='%23c0283c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="ui">
+    <button id="pause-btn" class="hud-btn" aria-label="Pause">❚❚</button>
+    <div id="banner" class="banner" aria-live="polite"></div>
+
+    <!-- Title -->
+    <section id="s-title" class="screen">
+      <h1 class="logo">Crimson Vigil</h1>
+      <div class="subtitle">Survive until dawn</div>
+      <div class="menu-buttons">
+        <button class="btn primary" data-primary data-act="play">Begin the Vigil</button>
+        <button class="btn" data-act="shop">Armory</button>
+        <button class="btn" data-act="options">Options</button>
+      </div>
+      <div class="title-foot">
+        <span class="gold-pill" id="title-gold"></span>
+        <span id="title-best" class="muted"></span>
+      </div>
+      <div class="controls-hint">WASD or arrow keys to move · weapons fire on their own · Esc to pause</div>
+    </section>
+
+    <!-- Character select -->
+    <section id="s-select" class="screen dim">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Choose your hunter</h2>
+          <span class="gold-pill" id="sel-gold"></span>
+        </div>
+        <div id="char-grid" class="char-grid"></div>
+        <div class="row-buttons">
+          <button class="btn" data-act="back">Back</button>
+          <button class="btn primary" data-primary data-act="start" id="start-btn">Start</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Armory -->
+    <section id="s-shop" class="screen dim">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Armory</h2>
+          <span class="gold-pill" id="shop-gold"></span>
+        </div>
+        <p class="muted small">Permanent blessings for every hunter. Gold is earned in the field.</p>
+        <div id="shop-grid" class="shop-grid"></div>
+        <div class="row-buttons">
+          <button class="btn" data-act="refund">Refund all</button>
+          <button class="btn primary" data-primary data-act="back">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Options -->
+    <section id="s-options" class="screen dim">
+      <div class="panel narrow">
+        <h2>Options</h2>
+        <label class="toggle"><input type="checkbox" id="opt-sound"> Sound effects</label>
+        <label class="toggle"><input type="checkbox" id="opt-music"> Music</label>
+        <label class="toggle"><input type="checkbox" id="opt-dmg"> Damage numbers</label>
+        <div class="row-buttons">
+          <button class="btn danger" data-act="reset">Reset progress</button>
+          <button class="btn primary" data-primary data-act="back">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level up -->
+    <section id="s-levelup" class="screen dim">
+      <div class="panel narrow">
+        <h2 class="center glow">Level up!</h2>
+        <div id="level-opts" class="opts"></div>
+        <div class="row-buttons">
+          <button class="btn small" data-act="reroll" id="reroll-btn">Reroll</button>
+          <button class="btn small" data-act="skip" id="skip-btn">Skip</button>
+        </div>
+        <p class="muted small center">Press 1–4 to choose</p>
+      </div>
+    </section>
+
+    <!-- Chest -->
+    <section id="s-chest" class="screen dim">
+      <div class="panel narrow">
+        <h2 class="center glow" id="chest-title">Treasure!</h2>
+        <div id="chest-items" class="opts"></div>
+        <p class="center gold-text" id="chest-gold"></p>
+        <div class="row-buttons center-row">
+          <button class="btn primary" data-primary data-act="chest-ok">Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause -->
+    <section id="s-pause" class="screen dim">
+      <div class="panel">
+        <h2 class="center">Paused</h2>
+        <div class="pause-cols">
+          <div>
+            <h3>Build</h3>
+            <div id="pause-build" class="build-list"></div>
+          </div>
+          <div>
+            <h3>Stats</h3>
+            <div id="pause-stats" class="stat-list"></div>
+          </div>
+          <div>
+            <h3>Evolutions</h3>
+            <div id="pause-evos" class="evo-list"></div>
+          </div>
+        </div>
+        <div class="row-buttons">
+          <button class="btn" data-act="quit">Abandon run</button>
+          <button class="btn" data-act="pause-options">Options</button>
+          <button class="btn primary" data-primary data-act="resume">Resume</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- End of run -->
+    <section id="s-end" class="screen dim">
+      <div class="panel">
+        <h2 class="center" id="end-title"></h2>
+        <p class="center muted" id="end-sub"></p>
+        <div id="end-stats" class="end-stats"></div>
+        <table class="dmg-table" id="end-table"></table>
+        <div class="row-buttons">
+          <button class="btn" data-act="menu">Main menu</button>
+          <button class="btn primary" data-primary data-act="again">Hunt again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Confirm -->
+    <section id="s-confirm" class="screen dim">
+      <div class="panel narrow">
+        <h2 class="center" id="confirm-text"></h2>
+        <div class="row-buttons center-row">
+          <button class="btn" data-act="confirm-no">Cancel</button>
+          <button class="btn danger" data-primary data-act="confirm-yes">Confirm</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="src/util.js"></script>
+  <script src="src/save.js"></script>
+  <script src="src/data.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/weapons.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/main.js"></script>
+</body>
 </html>
