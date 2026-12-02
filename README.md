@@ -17,6 +17,11 @@ Or serve the folder if you prefer:
 python3 -m http.server 8000
 ```
 
+## 3D version
+
+There is also a 3D version of the game, built with **Blender** (models) and **Unity** (engine), in [`3d/`](3d/README.md).
+Same hunters, weapons, evolutions and balance. Open `3d/unity` in Unity 6 and press Play.
+
 ## Controls
 
 | Action | Keys |
